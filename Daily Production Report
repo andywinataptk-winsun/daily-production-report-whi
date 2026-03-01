@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Harian Produksi - 生产日报表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #c41e3a, #8b0000);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 5px solid #ffd700;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .header .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            background: #c41e3a;
+            color: white;
+            padding: 12px 20px;
+            margin: -25px -25px 20px -25px;
+            border-radius: 8px 8px 0 0;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .input-group:hover {
+            border-color: #c41e3a;
+            box-shadow: 0 2px 10px rgba(196, 30, 58, 0.1);
+        }
+
+        .input-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .input-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .input-label .cn {
+            color: #c41e3a;
+            font-weight: bold;
+        }
+
+        .input-label .id {
+            color: #555;
+            font-size: 12px;
+        }
+
+        input[type="number"], select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        input[type="number"]:focus, select:focus {
+            border-color: #c41e3a;
+            outline: none;
+            box-shadow: 0 0 10px rgba(196, 30, 58, 0.2);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.4);
+        }
+
+        .results-section {
+            background: #fff;
+            border: 3px solid #c41e3a;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .results-header {
+            background: #c41e3a;
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0;
+        }
+
+        .result-item {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            border-right: 1px solid #eee;
+            background: #fafafa;
+        }
+
+        .result-item:nth-child(even) {
+            border-right: none;
+        }
+
+        .result-item.full-width {
+            grid-column: 1 / -1;
+            border-right: none;
+            background: #f0f0f0;
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .result-label .cn {
+            color: #c41e3a;
+            font-weight: bold;
+        }
+
+        .result-label .id {
+            color: #888;
+            font-size: 11px;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a1a2e;
+            font-family: 'Courier New', monospace;
+        }
+
+        .result-value.highlight {
+            color: #c41e3a;
+            font-size: 28px;
+        }
+
+        .result-value.success {
+            color: #28a745;
+        }
+
+        .result-value.warning {
+            color: #ffc107;
+        }
+
+        .result-value.danger {
+            color: #dc3545;
+        }
+
+        .formula-reference {
+            background: #e9ecef;
+            border-left: 4px solid #17a2b8;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .formula-title {
+            font-weight: bold;
+            color: #17a2b8;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .formula-list {
+            font-size: 13px;
+            color: #555;
+            line-height: 2;
+        }
+
+        .formula-list code {
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #c41e3a;
+            border: 1px solid #ddd;
+        }
+
+        .shift-reference {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .shift-item {
+            text-align: center;
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+            font-size: 12px;
+            border: 1px solid #ddd;
+        }
+
+        .shift-item strong {
+            color: #c41e3a;
+            display: block;
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-reset {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #5a6268;
+        }
+
+        .btn-print {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background: #138496;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid, .results-grid {
+                grid-template-columns: 1fr;
+            }
+            .input-group.full-width {
+                grid-column: 1;
+            }
+            .result-item {
+                border-right: none;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+            .form-section, .action-buttons, .formula-reference {
+                display: none;
+            }
+            .results-section {
+                border: 2px solid #000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 生产日报表</h1>
+            <div class="subtitle">Laporan Harian Produksi</div>
+        </div>
+
+        <div class="content">
+            <!-- Input Form -->
+            <div class="form-section">
+                <div class="section-title">
+                    📝 数据输入 | Input Data
+                </div>
+
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span class="cn">总产量</span>
+                            <span class="id">Total Output</span>
+                        </label>
+                        <input type="number" id="totalOutput" placeholder="0" min="0">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span class="cn">标准车速</span>
+                            <span class="id">Kecepatan Standar (pcs/jam)</span>
+                        </label>
+                        <input type="number" id="kecepatanStandar" placeholder="0" min="0">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span class="cn">入库成品数</span>
+                            <span class="id">Jumlah Produk Jadi (karton)</span>
+                        </label>
+                        <input type="number" id="jumlahProdukJadi" placeholder="0" min="0">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span class="cn">纸箱规格</span>
+                            <span class="id">Isi Karton</span>
+                        </label>
+                        <select id="isiKarton">
+                            <option value="">Pilih | 选择</option>
+                            <option value="S">NB-S (120pcs)</option>
+                            <option value="M">M (120 pcs)</option>
+                            <option value="L">L (120 pcs)</option>
+                            <option value="XL">XL (96 pcs)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span class="cn">半成品量</span>
+                            <span class="id">WIP (Work In Process)</span>
+                        </label>
+                        <input type="number" id="wip" placeholder="0" min="0">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <span class="cn">工作班次</span>
+                            <span class="id">Shift Kerja</span>
+                        </label>
+                        <select id="shiftKerja">
+                            <option value="">Pilih | 选择</option>
+                            <option value="2">2 Shift (9.5 jam)</option>
+                            <option value="3">3 Shift (6.75 jam)</option>
+                            <option value="3.5">3.5 Shift (7.25 jam)</option>
+                        </select>
+                        <div class="shift-reference">
+                            <div class="shift-item"><strong>2</strong>9.5 jam</div>
+                            <div class="shift-item"><strong>3</strong>6.75 jam</div>
+                            <div class="shift-item"><strong>3.5</strong>7.25 jam</div>
+                        </div>
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label class="input-label">
+                            <span class="cn">计划停机时间</span>
+                            <span class="id">Waktu Henti Terencana (menit)</span>
+                        </label>
+                        <input type="number" id="waktuHenti" placeholder="0" min="0">
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateProduction()">
+                    🔍 计算 | Hitung Laporan
+                </button>
+            </div>
+
+            <!-- Formula Reference -->
+            <div class="formula-reference">
+                <div class="formula-title">📋 计算公式 | Rumus Perhitungan</div>
+                <div class="formula-list">
+                    1. <strong>计划生产时间</strong> | Waktu Produksi Direncanakan = <code>(Shift Kerja (jam) × 60) - Waktu Henti (menit)</code><br>
+                    2. <strong>标准产量</strong> | Standard Produksi = <code>Waktu Produksi (menit) × Kecepatan Standar</code><br>
+                    3. <strong>合格数量</strong> | Jumlah Produk OK = <code>(Jumlah Produk Jadi × Isi Karton) + WIP</code><br>
+                    4. <strong>废品数量</strong> | Total NG = <code>Total Output - Jumlah Produk OK</code><br>
+                    5. <strong>合格率</strong> | Pass Rate = <code>(Jumlah Produk OK / Total Output) × 100%</code><br>
+                    6. <strong>生产效率</strong> | Efisiensi Produksi = <code>(Jumlah Produk OK / Standard Produksi) × 100%</code>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section hidden" id="resultsSection">
+                <div class="results-header">
+                    📈 计算结果 | Hasil Perhitungan
+                </div>
+                <div class="results-grid">
+                    <div class="result-item">
+                        <div class="result-label">
+                            <span class="cn">纸箱规格</span>
+                            <span class="id">Isi Karton</span>
+                        </div>
+                        <div class="result-value" id="resultIsiKarton">-</div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-label">
+                            <span class="cn">工作班次</span>
+                            <span class="id">Shift Kerja</span>
+                        </div>
+                        <div class="result-value" id="resultShift">-</div>
+                    </div>
+
+                    <div class="result-item full-width">
+                        <div class="result-label">
+                            <span class="cn">计划生产时间 （分钟）</span>
+                            <span class="id">Waktu Produksi yang Direncanakan (menit)</span>
+                        </div>
+                        <div class="result-value highlight" id="resultWaktuProduksi">-</div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-label">
+                            <span class="cn">标准产量</span>
+                            <span class="id">Standard Produksi</span>
+                        </div>
+                        <div class="result-value" id="resultStandardProduksi">-</div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-label">
+                            <span class="cn">合格数量</span>
+                            <span class="id">Jumlah Produk OK</span>
+                        </div>
+                        <div class="result-value success" id="resultProdukOK">-</div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-label">
+                            <span class="cn">废品数量</span>
+                            <span class="id">Total NG</span>
+                        </div>
+                        <div class="result-value danger" id="resultTotalNG">-</div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-label">
+                            <span class="cn">合格率</span>
+                            <span class="id">Pass Rate</span>
+                        </div>
+                        <div class="result-value" id="resultPassRate">-</div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-label">
+                            <span class="cn">生产效率</span>
+                            <span class="id">Efisiensi Produksi</span>
+                        </div>
+                        <div class="result-value" id="resultEfisiensi">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-reset" onclick="resetForm()">
+                    🔄 重置 | Reset
+                </button>
+                <button class="btn btn-print" onclick="window.print()">
+                    🖨️ 打印 | Print
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateProduction() {
+            // Get input values
+            const totalOutput = parseFloat(document.getElementById('totalOutput').value) || 0;
+            const kecepatanStandar = parseFloat(document.getElementById('kecepatanStandar').value) || 0;
+            const jumlahProdukJadi = parseFloat(document.getElementById('jumlahProdukJadi').value) || 0;
+            const isiKartonType = document.getElementById('isiKarton').value;
+            const wip = parseFloat(document.getElementById('wip').value) || 0;
+            const shiftKerja = document.getElementById('shiftKerja').value;
+            const waktuHenti = parseFloat(document.getElementById('waktuHenti').value) || 0;
+
+            // Validation
+            if (!isiKartonType || !shiftKerja) {
+                alert('Silakan pilih Isi Karton dan Shift Kerja | 请选择纸箱规格和工作班次');
+                return;
+            }
+
+            // Determine Isi Karton value
+            const isiKarton = isiKartonType === 'XL' ? 96 : 120;
+
+            // Determine Shift Kerja hours
+            let shiftKerjaJam = 0;
+            switch(shiftKerja) {
+                case '2': shiftKerjaJam = 9.5; break;
+                case '3': shiftKerjaJam = 6.75; break;
+                case '3.5': shiftKerjaJam = 7.25; break;
+            }
+
+            // Calculate Waktu Produksi yang Direncanakan (in MINUTES)
+            const waktuProduksiMenit = (shiftKerjaJam * 60) - waktuHenti;
+
+            // Calculate Standard Produksi (Waktu in minutes × Kecepatan)
+            const standardProduksi = waktuProduksiMenit * kecepatanStandar;
+
+            // Calculate Jumlah Produk OK
+            const jumlahProdukOK = (jumlahProdukJadi * isiKarton) + wip;
+
+            // Calculate Total NG
+            const totalNG = totalOutput - jumlahProdukOK;
+
+            // Calculate Pass Rate
+            const passRate = totalOutput > 0 ? (jumlahProdukOK / totalOutput) * 100 : 0;
+
+            // Calculate Efisiensi Produksi
+            const efisiensiProduksi = standardProduksi > 0 ? (jumlahProdukOK / standardProduksi) * 100 : 0;
+
+            // Display results
+            document.getElementById('resultIsiKarton').textContent = isiKartonType + ' (' + isiKarton + ' pcs)';
+            document.getElementById('resultShift').textContent = shiftKerja + ' Shift (' + shiftKerjaJam + ' jam)';
+            document.getElementById('resultWaktuProduksi').textContent = waktuProduksiMenit.toFixed(0) + ' menit';
+            document.getElementById('resultStandardProduksi').textContent = Math.round(standardProduksi).toLocaleString() + ' pcs';
+            document.getElementById('resultProdukOK').textContent = Math.round(jumlahProdukOK).toLocaleString() + ' pcs';
+            document.getElementById('resultTotalNG').textContent = Math.round(totalNG).toLocaleString() + ' pcs';
+
+            const passRateEl = document.getElementById('resultPassRate');
+            passRateEl.textContent = passRate.toFixed(4) + ' (' + passRate.toFixed(2) + '%)';
+            passRateEl.className = 'result-value ' + (passRate >= 95 ? 'success' : passRate >= 85 ? 'warning' : 'danger');
+
+            const efisiensiEl = document.getElementById('resultEfisiensi');
+            efisiensiEl.textContent = efisiensiProduksi.toFixed(4) + ' (' + efisiensiProduksi.toFixed(2) + '%)';
+            efisiensiEl.className = 'result-value ' + (efisiensiProduksi >= 100 ? 'success' : efisiensiProduksi >= 85 ? 'warning' : 'danger');
+
+            // Show results
+            document.getElementById('resultsSection').classList.remove('hidden');
+
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function resetForm() {
+            document.getElementById('totalOutput').value = '';
+            document.getElementById('kecepatanStandar').value = '';
+            document.getElementById('jumlahProdukJadi').value = '';
+            document.getElementById('isiKarton').value = '';
+            document.getElementById('wip').value = '';
+            document.getElementById('shiftKerja').value = '';
+            document.getElementById('waktuHenti').value = '';
+            document.getElementById('resultsSection').classList.add('hidden');
+        }
+
+        // Allow Enter key to calculate
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateProduction();
+            });
+        });
+    </script>
+</body>
+</html>
